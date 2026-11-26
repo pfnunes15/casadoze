@@ -34,6 +34,7 @@ use Admedia\Core\Middleware\CsrfMiddleware;
 use Admedia\Core\Middleware\EditorOrAbove;
 use Admedia\Shop\Shop;
 use App\Controllers\ContaController;
+use App\Controllers\PagamentoController;
 use App\Controllers\IntentController;
 use App\Controllers\KitController;
 use App\Controllers\CheckoutPageController;
@@ -134,6 +135,11 @@ $r->group(['middleware' => [CsrfMiddleware::class]], function ($r) {
        leva uma peça de cada vez, e está certo — isto é outra coisa, e chama o
        mesmo Cart::add() por dentro. Ver App\Controllers\KitController. */
     $r->post('/carrinho/kit', [KitController::class, 'add']);
+
+    /* «Já paguei», de quem transferiu. Um GET porque vem de uma ligação num
+       email — e porque não muda nada que seja preciso proteger: escreve a data
+       em que a pessoa avisou e nada mais. Ver App\Controllers\PagamentoController. */
+    $r->get('/encomenda/paguei', [PagamentoController::class, 'declarar']);
 
     /* A página do checkout. O pacote só tem o `POST /checkout` — no desenho
        dele o cesto já pede o e-mail e a zona, e o botão manda tudo de uma vez.

@@ -8,16 +8,16 @@
     "packages": [
         {
             "name": "admedia/cms",
-            "version": "v2.48.0",
+            "version": "v2.49.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/pfnunes15/admedia-cms-core.git",
-                "reference": "a4ce748b69489bfd1f685e5521d48e180aea9de6"
+                "reference": "635771cc14519aa0c5a7dcab209e30b34b0ac630"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/pfnunes15/admedia-cms-core/zipball/a4ce748b69489bfd1f685e5521d48e180aea9de6",
-                "reference": "a4ce748b69489bfd1f685e5521d48e180aea9de6",
+                "url": "https://api.github.com/repos/pfnunes15/admedia-cms-core/zipball/635771cc14519aa0c5a7dcab209e30b34b0ac630",
+                "reference": "635771cc14519aa0c5a7dcab209e30b34b0ac630",
                 "shasum": ""
             },
             "require": {
@@ -42,7 +42,7 @@
                 "proprietary"
             ],
             "description": "The CMS shared between Admedia's sites: a small framework, an optional content layer of pages and blocks, and an optional shop.",
-            "time": "2026-11-25T15:45:42+00:00"
+            "time": "2026-11-26T10:33:34+00:00"
         }
     ],
     "packages-dev": [],
