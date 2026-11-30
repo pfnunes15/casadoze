@@ -14,4 +14,11 @@ return [
     'stylesheets' => [
         'css/main.css',
     ],
+    /* E os guiões que animam o conteúdo. Sem eles o editor mostrava o estado
+       de recurso: os diapositivos em fila, os separadores todos abertos, o
+       menu todo empilhado. Os dois que o site carrega: nenhum deles é moldura. */
+    'scripts' => [
+        'js/arte-produtos.js',
+        'js/site.js',
+    ],
 ];
