@@ -318,6 +318,34 @@ a { color: inherit; text-decoration: none; }
 .admin-tabs--sub .admin-tab__pick { min-height: 38px; padding: 7px 14px; font-size: 13px; }
 .admin-tabs--sub .admin-tab__count { font-size: 10px; }
 
+/* The tabs inside a list of items, and the two questions they ask.
+
+   The rail is the settings' sub-rail — one measure below the block's own tabs,
+   because that is what it is. What is new is the "+ page" at its end and the
+   line of actions under it: those belong to the tab that is open, so they sit
+   below the rail rather than inside it, where they would read as one more
+   place to go. */
+.item-groups { margin: 0 0 18px; }
+.item-groups__acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.admin-tab__pick--add { opacity: .75; }
+.admin-tab__pick--add:hover { opacity: 1; }
+
+/* Asking for a name where the name will be, instead of over the page. A modal
+   for one word is a modal to dismiss before you can see what you are naming. */
+.item-groups__ask {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin: 10px 0 0; padding: 12px 14px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+}
+.item-groups__ask input[type="text"] { flex: 1 1 220px; min-width: 0; margin: 0; }
+.item-groups__ask--two p { flex: 1 1 100%; margin: 0 0 4px; }
+
+/* Cards of the tabs that are not open. `hidden` and not display:none in a
+   rule of its own, so the row is out of the tab order too — a field nobody
+   can see is a field nobody should be able to tab into, and the form still
+   sends every one of them. */
+.item-card[hidden] { display: none; }
+
 /* The images an attribute already holds, so the one being removed can be told
    from the others before the box is ticked. Small and in a row: these are
    award seals, and a seal is recognised at 72px. */

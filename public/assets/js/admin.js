@@ -313,27 +313,73 @@
   // Kept in step with views/admin/sections/edit.php.
   var NEW_KEY = 'NEWITEMKEY';
 
+  /* The tabs inside the list, when the block asked for them. A group is the
+     value of one of the item's own fields and nothing else — there is no
+     column and no table — so everything below works by reading and writing
+     that field. `current` is which tab is open; null when the block declared
+     no groupBy, and then every function here behaves exactly as it did. */
+  var rail    = form.querySelector('[data-item-groups]');
+  var field   = rail ? rail.getAttribute('data-group-field') : '';
+  var current = null;
+
+  function grouping() { return !!rail && !!field; }
+
+  function groupOf(card) { return card.getAttribute('data-group') || ''; }
+
   function cards() {
     return Array.prototype.slice.call(list.querySelectorAll('[data-item]'));
   }
 
+  /* The ones that count as neighbours: not removed, and — with tabs — in the
+     tab that is open. Without this the up arrow on the first dish of
+     "Sobremesas" swapped it with a starter it cannot even see. */
   function live() {
+    return cards().filter(function (card) {
+      if (card.hasAttribute('data-removed')) return false;
+      return !grouping() || groupOf(card) === current;
+    });
+  }
+
+  function all() {
     return cards().filter(function (card) { return !card.hasAttribute('data-removed'); });
   }
 
   // Renumber the visible cards and rewrite the order field. Removed cards keep
   // their place in the list so the server still sees their delete flag.
   function sync() {
-    var position = 0;
+    /* Numbered within the tab they are in: "3" under a tab of four dishes
+       means the third dish of that page, not the third of the forty. */
+    var counters = {};
     cards().forEach(function (card) {
+      var hidden = grouping() && groupOf(card) !== current;
+      card.hidden = hidden;
+
       var n = card.querySelector('[data-item-number]');
       if (!n) return;
       // A removed card keeps its place in the list but not its number: two
       // rows both showing "4" is worse than one showing none.
-      n.textContent = card.hasAttribute('data-removed') ? '—' : String(++position);
+      if (card.hasAttribute('data-removed')) { n.textContent = '—'; return; }
+      var bucket = grouping() ? groupOf(card) : '';
+      counters[bucket] = (counters[bucket] || 0) + 1;
+      n.textContent = String(counters[bucket]);
     });
+
+    /* The order field keeps every card, open tab or not: it is the order of
+       the block and not of what happens to be on screen. */
     orderIn.value = cards().map(function (card) { return card.dataset.key; }).join(',');
     if (emptyMsg) emptyMsg.hidden = live().length > 0;
+    if (grouping()) drawRail();
+  }
+
+  /* Where a new card goes: after the last one of the tab that is open, so a
+     tab's items stay together. Appended to the very end instead, a dish added
+     to "Entradas" landed after the desserts — right in the list, wrong to
+     everyone reading it. */
+  function landing() {
+    if (!grouping()) return null;
+    var mine = cards().filter(function (card) { return groupOf(card) === current; });
+    if (!mine.length) return null;
+    return mine[mine.length - 1].nextSibling;
   }
 
   function add() {
@@ -350,7 +396,17 @@
     if (!card) return;
     card.dataset.key = key;
 
-    list.appendChild(card);
+    /* The group is already filled in. That is the point of the tabs: the
+       editor opened "Sobremesas" and asked for a dish, so the dish belongs to
+       "Sobremesas" and nobody has to type the word again or spell it the same
+       way they did the last four times. */
+    if (grouping()) {
+      card.setAttribute('data-group', current);
+      var box = card.querySelector('[name$="[' + field + ']"]');
+      if (box) box.value = current;
+    }
+
+    list.insertBefore(card, landing());
     sync();
 
     // A cloned textarea is not an editor: TinyMCE only sees what was in the
@@ -443,6 +499,268 @@
       move(card, moveBtn.getAttribute('data-item-move'));
     }
   });
+
+  // ---- The tabs inside the list ------------------------------------------
+  // A group is a value in a field, so there is nothing here to create or
+  // destroy: naming a group is writing that value, renaming one is rewriting
+  // it on every card that has it, and a group with no cards left stops
+  // existing on its own. The one exception is a tab just made and not yet
+  // filled — it has no card to remember it, so it is kept here until it gets
+  // one or the page is left.
+  var pending = [];
+
+  function groupNames() {
+    var seen = [];
+    /* Removed cards count towards which tabs exist, though not towards their
+       numbers. A card is marked for deletion and not deleted until the save,
+       and a tab that vanished the moment its last card was struck through
+       took "Repor" with it — the mistake became unrecoverable by being made. */
+    cards().forEach(function (card) {
+      var name = groupOf(card);
+      if (seen.indexOf(name) === -1) seen.push(name);
+    });
+    pending.forEach(function (name) {
+      if (seen.indexOf(name) === -1) seen.push(name);
+    });
+    // The ones with no name at all go last: a leftover, not a page.
+    var i = seen.indexOf('');
+    if (i !== -1) { seen.splice(i, 1); seen.push(''); }
+    return seen;
+  }
+
+  function countIn(name) {
+    return all().filter(function (card) { return groupOf(card) === name; }).length;
+  }
+
+  function drawRail() {
+    if (!rail) return;
+    var bar   = rail.querySelector('[data-group-rail]');
+    var addG  = rail.querySelector('[data-group-add]');
+    var names = groupNames();
+
+    if (names.indexOf(current) === -1) current = names.length ? names[0] : '';
+
+    Array.prototype.slice.call(bar.querySelectorAll('[data-item-group]')).forEach(function (b) {
+      b.remove();
+    });
+
+    var none = rail.getAttribute('data-group-none') || 'Sem grupo';
+    names.forEach(function (name) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'admin-tab__pick' + (name === current ? ' is-on' : '');
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', name === current ? 'true' : 'false');
+      b.setAttribute('data-item-group', name);
+
+      var label = document.createElement('span');
+      label.setAttribute('data-group-name', '');
+      label.textContent = name !== '' ? name : none;
+
+      var count = document.createElement('span');
+      count.className = 'admin-tab__count';
+      count.textContent = String(countIn(name));
+
+      b.appendChild(label);
+      b.appendChild(count);
+      bar.insertBefore(b, addG);
+    });
+
+    /* Renaming or deleting the nameless tab makes no sense: there is no name
+       to change, and the cards in it are the ones that have never been sorted
+       — removing them would be deleting content for being untidy. */
+    var acts = rail.querySelector('[data-group-acts]');
+    if (acts) acts.hidden = current === '';
+  }
+
+  function pick(name) {
+    current = name;
+    hideAsks();
+    sync();
+  }
+
+  function hideAsks() {
+    var ask  = rail && rail.querySelector('[data-group-ask]');
+    var drop = rail && rail.querySelector('[data-group-drop]');
+    if (ask) ask.hidden = true;
+    if (drop) drop.hidden = true;
+  }
+
+  /* Writing the group onto a card: the field the editor would have typed into,
+     and the attribute the tabs read. The two must never disagree, which is why
+     nothing here sets one without the other. */
+  function setGroup(card, name) {
+    card.setAttribute('data-group', name);
+    var box = card.querySelector('[name$="[' + field + ']"]');
+    if (box) box.value = name;
+  }
+
+  if (rail) {
+    var askBox   = rail.querySelector('[data-group-ask]');
+    var askInput = rail.querySelector('[data-group-ask-input]');
+    var dropBox  = rail.querySelector('[data-group-drop]');
+    var singular = rail.getAttribute('data-group-singular') || 'grupo';
+    var asking   = null;   // 'add' or 'rename'
+
+    rail.addEventListener('click', function (event) {
+      var tab = event.target.closest('[data-item-group]');
+      if (tab) { event.preventDefault(); pick(tab.getAttribute('data-item-group')); return; }
+
+      if (event.target.closest('[data-group-add]')) {
+        event.preventDefault();
+        asking = 'add';
+        askInput.value = '';
+        askBox.hidden = false;
+        if (dropBox) dropBox.hidden = true;
+        askInput.focus();
+        return;
+      }
+
+      if (event.target.closest('[data-group-rename]')) {
+        event.preventDefault();
+        asking = 'rename';
+        askInput.value = current;
+        askBox.hidden = false;
+        if (dropBox) dropBox.hidden = true;
+        askInput.focus();
+        askInput.select();
+        return;
+      }
+
+      if (event.target.closest('[data-group-ask-cancel]')) {
+        event.preventDefault();
+        hideAsks();
+        return;
+      }
+
+      if (event.target.closest('[data-group-ask-ok]')) {
+        event.preventDefault();
+        commitAsk();
+        return;
+      }
+
+      if (event.target.closest('[data-group-delete]')) {
+        event.preventDefault();
+        openDrop();
+        return;
+      }
+
+      if (event.target.closest('[data-group-drop-cancel]')) {
+        event.preventDefault();
+        hideAsks();
+        return;
+      }
+
+      if (event.target.closest('[data-group-drop-move]')) {
+        event.preventDefault();
+        var first = groupNames().filter(function (n) { return n !== current && n !== ''; })[0];
+        if (first === undefined) return;
+        all().forEach(function (card) {
+          if (groupOf(card) === current) setGroup(card, first);
+        });
+        forget(current);
+        current = first;
+        hideAsks();
+        sync();
+        return;
+      }
+
+      if (event.target.closest('[data-group-drop-all]')) {
+        event.preventDefault();
+        all().forEach(function (card) {
+          if (groupOf(card) === current) {
+            remove(card);
+            var button = card.querySelector('[data-item-remove]');
+            if (button) button.textContent = 'Repor';
+          }
+        });
+        forget(current);
+        current = null;
+        hideAsks();
+        sync();
+      }
+    });
+
+    askInput.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter')  { event.preventDefault(); commitAsk(); }
+      if (event.key === 'Escape') { event.preventDefault(); hideAsks(); }
+    });
+
+    function forget(name) {
+      var i = pending.indexOf(name);
+      if (i !== -1) pending.splice(i, 1);
+    }
+
+    function commitAsk() {
+      var name = askInput.value.trim();
+      if (name === '') { askInput.focus(); return; }
+
+      /* Two tabs with the same name are one group written twice, and the site
+         would merge them when it drew the page anyway. Say so instead of
+         making a second tab that quietly is the first. */
+      if (name !== current && groupNames().indexOf(name) !== -1) {
+        askInput.setCustomValidity('Já existe ' + singular + ' com esse nome.');
+        askInput.reportValidity();
+        setTimeout(function () { askInput.setCustomValidity(''); }, 0);
+        return;
+      }
+
+      if (asking === 'add') {
+        pending.push(name);
+        current = name;
+      } else {
+        all().forEach(function (card) {
+          if (groupOf(card) === current) setGroup(card, name);
+        });
+        forget(current);
+        current = name;
+      }
+      hideAsks();
+      sync();
+    }
+
+    function openDrop() {
+      if (!dropBox) return;
+      var quantos = countIn(current);
+      var outros  = groupNames().filter(function (n) { return n !== current && n !== ''; });
+      var msg     = dropBox.querySelector('[data-group-drop-msg]');
+      var moveBtn = dropBox.querySelector('[data-group-drop-move]');
+      var allBtn  = dropBox.querySelector('[data-group-drop-all]');
+
+      msg.textContent = quantos === 0
+        ? 'Apagar «' + current + '»?'
+        : 'Apagar «' + current + '» com ' + quantos + (quantos === 1 ? ' item lá dentro.' : ' itens lá dentro.');
+
+      moveBtn.hidden = quantos === 0 || outros.length === 0;
+      moveBtn.textContent = outros.length ? 'Passar para «' + outros[0] + '»' : '';
+      allBtn.textContent  = quantos === 0 ? 'Apagar' : 'Apagar também os itens';
+
+      askBox.hidden = true;
+      dropBox.hidden = false;
+    }
+
+    /* Somebody who types the group into the field by hand — the field is still
+       there, inside the card — moves the card to that tab. The tabs are a way
+       of writing the field, not a second place where the truth lives. */
+    list.addEventListener('input', function (event) {
+      var box = event.target.closest('[name$="[' + field + ']"]');
+      if (!box) return;
+      var card = box.closest('[data-item]');
+      if (!card) return;
+      card.setAttribute('data-group', box.value.trim());
+    });
+
+    list.addEventListener('change', function (event) {
+      var box = event.target.closest('[name$="[' + field + ']"]');
+      if (!box) return;
+      current = box.value.trim();
+      sync();
+    });
+
+    drawRail();
+    current = groupNames()[0] || '';
+    sync();
+  }
 
   if (addBtn) addBtn.addEventListener('click', function (e) { e.preventDefault(); add(); });
 
