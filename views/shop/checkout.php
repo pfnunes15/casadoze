@@ -84,6 +84,40 @@ $passo = 0;
         <input class="campo" id="co-email" type="email" name="email" required autocomplete="email"
                placeholder="<?= e(__('shop.checkout.email_hint')) ?>" value="<?= e((string)old('email')) ?>">
         <span class="passo__nota"><?= e(__('loja.step.contact.why')) ?></span>
+
+        <?php /* Quem é e para onde vai. Não se perguntava: contava-se com o
+                 checkout do fornecedor para o recolher, e nem todos recolhem —
+                 uma transferência não recolhe nada. A casa ficava com uma
+                 encomenda para embalar sem nome e sem morada. */ ?>
+        <label class="fora-do-ecrã" for="co-nome"><?= e(__('shop.checkout.name')) ?></label>
+        <input class="campo" id="co-nome" type="text" name="name" maxlength="190" required
+               autocomplete="name" placeholder="<?= e(__('shop.checkout.name_hint')) ?>"
+               value="<?= e((string)old('name')) ?>">
+
+        <label class="fora-do-ecrã" for="co-tel"><?= e(__('shop.checkout.phone')) ?></label>
+        <input class="campo" id="co-tel" type="tel" name="phone" maxlength="60"
+               autocomplete="tel" placeholder="<?= e(__('shop.checkout.phone_hint')) ?>"
+               value="<?= e((string)old('phone')) ?>">
+
+        <label class="fora-do-ecrã" for="co-morada"><?= e(__('shop.checkout.line1')) ?></label>
+        <input class="campo" id="co-morada" type="text" name="ship_line1" maxlength="190"
+               autocomplete="address-line1" placeholder="<?= e(__('shop.checkout.line1_hint')) ?>"
+               value="<?= e((string)old('ship_line1')) ?>">
+
+        <label class="fora-do-ecrã" for="co-morada2"><?= e(__('shop.checkout.line2')) ?></label>
+        <input class="campo" id="co-morada2" type="text" name="ship_line2" maxlength="190"
+               autocomplete="address-line2" placeholder="<?= e(__('shop.checkout.line2_hint')) ?>"
+               value="<?= e((string)old('ship_line2')) ?>">
+
+        <label class="fora-do-ecrã" for="co-cp"><?= e(__('shop.checkout.postcode')) ?></label>
+        <input class="campo" id="co-cp" type="text" name="ship_postcode" maxlength="30"
+               autocomplete="postal-code" placeholder="<?= e(__('shop.checkout.postcode')) ?>"
+               value="<?= e((string)old('ship_postcode')) ?>">
+
+        <label class="fora-do-ecrã" for="co-local"><?= e(__('shop.checkout.city')) ?></label>
+        <input class="campo" id="co-local" type="text" name="ship_city" maxlength="120"
+               autocomplete="address-level2" placeholder="<?= e(__('shop.checkout.city')) ?>"
+               value="<?= e((string)old('ship_city')) ?>">
       </section>
 
       <section class="passo">
