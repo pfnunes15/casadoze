@@ -20,7 +20,12 @@
 use Admedia\Cms\Blocks;
 
 $pageTitle       = $page['title'];
-$metaDescription = $page['meta_description'] ?? null;
+/* A descrição para os motores de busca, lida da página quando ninguém a
+   escreveu. O formulário deixou de a perguntar — ver Admedia\Cms\Seo — e esta
+   vista é deste site e não do pacote, por isso a mudança não chegava cá
+   sozinha: uma página nova ficava sem descrição nenhuma. O que estiver
+   escrito na coluna continua a ganhar. */
+$metaDescription = \Admedia\Cms\Seo::describe($page, $sections);
 
 /* O cabeçalho é fixo e transparente, o que só funciona por cima de uma abertura
    de ecrã inteiro com uma fotografia por trás. Qualquer outra página ficava com o
