@@ -308,6 +308,7 @@ $temVariantes = $variants !== [];
                 if (mb_strtolower((string)$c['name']) === 'desenho') { $relDesenho = (string)$c['value']; }
             }
             $relEsgotado = (int)$rel['stock'] < 1;
+            $relFoto = trim((string)($rel['image'] ?? ''));
             ?>
             <div class="kit__peça<?= $relEsgotado ? ' kit__peça--fora' : '' ?>">
               <label class="kit__moldura">
@@ -315,7 +316,15 @@ $temVariantes = $variants !== [];
                        data-preco="<?= (int)$rel['price_cents'] ?>"
                        <?= $relEsgotado ? 'disabled' : 'checked' ?>>
                 <span class="kit__marca" aria-hidden="true"></span>
-                <?php if ($relDesenho !== ''): ?>
+                <?php /* A fotografia ganha ao desenho, como na montra. Sem uma
+                         nem outro ficava a moldura vazia, que é o que estes
+                         quadrados eram para as peças fotografadas. */ ?>
+                <?php if ($relFoto !== ''): ?>
+                  <?php $relFontes = \App\Services\Imagens::srcset($relFoto); ?>
+                  <img class="kit__foto" src="<?= e($relFontes[1] ?? media_url($relFoto)) ?>"
+                       <?= $relFontes !== null ? 'srcset="' . e($relFontes[0]) . '" sizes="(min-width: 900px) 200px, 40vw"' : '' ?>
+                       alt="" loading="lazy" decoding="async">
+                <?php elseif ($relDesenho !== ''): ?>
                   <canvas width="600" height="800" data-desenho="<?= e($relDesenho) ?>"
                           data-semente="<?= $relId ?>" aria-hidden="true"></canvas>
                 <?php endif; ?>

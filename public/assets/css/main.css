@@ -3360,6 +3360,7 @@ a.vídeo__moldura { border-style: solid; }
   cursor: pointer;
 }
 .kit__moldura canvas { display: block; width: 100%; height: 133%; margin-top: -16%; }
+.kit__foto { display: block; width: 100%; height: 100%; object-fit: cover; }
 .kit__moldura input {
   position: absolute;
   opacity: 0;
