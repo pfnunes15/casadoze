@@ -59,3 +59,18 @@
   animation-play-state: paused !important;
   scroll-behavior: auto !important;
 }
+
+/* A fotografia, no editor, diz que se pode trocar.
+   O texto mostra-o com o cursor e com a moldura que ganha ao passar por cima;
+   uma imagem não tem cursor de escrita, por isso é o contorno e a lupa que o
+   dizem. Discreto: quem está a ler a página não a quer cheia de molduras. */
+[data-live-photo] {
+  cursor: pointer;
+  outline: 2px dashed transparent;
+  outline-offset: 3px;
+  transition: outline-color .12s ease, filter .12s ease;
+}
+[data-live-photo]:hover {
+  outline-color: rgba(255, 255, 255, .85);
+  filter: brightness(.92);
+}

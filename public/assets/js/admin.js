@@ -1583,3 +1583,40 @@ function wire(bar, nth) {
     });
   });
 })();
+
+// Acrescentar uma variante a um produto.
+//
+// A tabela começa vazia. Vinham três linhas em branco para não obrigar a
+// carregar num botão antes de haver onde escrever, e o preço disso era um
+// produto sem variantes a parecer ter três — ver a nota na vista.
+(function () {
+  'use strict';
+
+  var add = document.querySelector('[data-variant-add]');
+  var tpl = document.querySelector('[data-variant-template]');
+  if (!add || !tpl) { return; }
+
+  var corpo = document.querySelector('.variant-table tbody');
+  var vazio = document.querySelector('[data-variant-empty]');
+  if (!corpo) { return; }
+
+  var feitas = 0;
+  var CHAVE  = 'VARIANTEKEY';
+
+  add.addEventListener('click', function (event) {
+    event.preventDefault();
+    feitas += 1;
+
+    var holder = document.createElement('tbody');
+    holder.innerHTML = tpl.innerHTML.split(CHAVE).join('nova-' + feitas);
+
+    var linha = holder.querySelector('tr');
+    if (!linha) { return; }
+
+    corpo.appendChild(linha);
+    if (vazio) { vazio.hidden = true; }
+
+    var primeiro = linha.querySelector('input[type="text"]');
+    if (primeiro) { primeiro.focus(); }
+  });
+})();

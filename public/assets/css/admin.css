@@ -172,6 +172,21 @@ a { color: inherit; text-decoration: none; }
   border-radius: 4px;
 }
 
+/* UMA CAIXA DE MARCAR NÃO LEVA MOLDURA. O anel de três pixéis à volta de um
+   quadrado de dezoito lê-se como uma borda que apareceu e não como foco, e
+   numa coluna de caixas marcadas à vez fica uma a parecer diferente das
+   outras.
+
+   O indicador não desaparece, muda de forma: a própria caixa escurece a
+   margem e ganha um halo rente. Tirá-lo por completo era deixar quem anda de
+   tecla a tab sem saber onde está — e essas pessoas existem no backoffice
+   tanto como no site. */
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--brand-text);
+}
+
 /* The column on the left, the work beside it. Below 900px the column lies
    down and the whole thing stacks — see .admin-side. */
 .admin-layout { display: flex; min-height: 100dvh; }
@@ -317,6 +332,47 @@ a { color: inherit; text-decoration: none; }
 .admin-tabs--sub { margin-bottom: 16px; }
 .admin-tabs--sub .admin-tab__pick { min-height: 38px; padding: 7px 14px; font-size: 13px; }
 .admin-tabs--sub .admin-tab__count { font-size: 10px; }
+
+/* A fila das línguas e a fila das secções são duas perguntas diferentes —
+   em que língua, e que parte — e coladas uma à outra liam-se como uma só fila
+   de nove separadores. Uma linha a separá-las e a das línguas em letra mais
+   pequena: é o contexto do ecrã, não uma secção dele. */
+.admin-langbar { margin: 0 0 14px; padding: 0 0 14px; border-bottom: 1px solid var(--border); }
+.admin-langbar .admin-tabs { margin-bottom: 0; }
+.admin-langbar .admin-tab__pick { min-height: 34px; padding: 5px 13px; font-size: 13px; }
+
+/* Em que língua se está a escrever, no topo da área de trabalho. Numa linha
+   só — o rótulo e os botões lado a lado — porque aqui há largura e porque é
+   contexto do ecrã e não um campo a preencher. */
+.admin-lang {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+  margin: 0 0 18px;
+}
+.admin-lang__said { font-size: 12px; color: var(--muted); }
+.admin-lang__pick {
+  min-height: 28px; padding: 3px 10px; font: inherit; font-size: 12px;
+  color: var(--muted); background: transparent; cursor: pointer;
+  border: 1px solid var(--border); border-radius: 999px;
+}
+.admin-lang__pick:hover { color: var(--text); }
+/* Os mesmos tons do item aberto do menu ao lado, e não um par de variáveis
+   que este site não define: com `--solid` a resolver para claro, a língua
+   escolhida saía branca sobre branco e não se via qual era. */
+.admin-lang__pick.is-on {
+  background: var(--sub); color: var(--ink); font-weight: 500; border-color: transparent;
+}
+
+/* O endereço de acompanhamento, na ficha da encomenda. Escrito por extenso e
+   não escondido atrás de «ver»: é para ser copiado e colado num e-mail. */
+.order-track { margin: 0 0 14px; font-size: 13px; word-break: break-all; }
+
+/* O código postal e a localidade na mesma linha do carrinho da loja. Ficam
+   no CSS do backoffice porque o do carrinho é de cada site e esta vista é do
+   pacote — um site que a substitua desenha-a como quiser. */
+.cart-address__pair { display: grid; grid-template-columns: 1fr; gap: 0 14px; }
+@media (min-width: 560px) {
+  .cart-address__pair { grid-template-columns: minmax(0, 10rem) minmax(0, 1fr); }
+}
 
 /* The tabs inside a list of items, and the two questions they ask.
 

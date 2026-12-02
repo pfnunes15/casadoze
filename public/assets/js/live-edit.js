@@ -212,5 +212,100 @@
     });
   }
 
+  // ---- As fotografias ----------------------------------------------------
+  //
+  // O texto edita-se onde está; a fotografia também devia. Até aqui clicar
+  // numa imagem no editor não fazia nada, e trocá-la obrigava a sair da
+  // página, abrir o formulário do bloco e procurar o campo.
+  //
+  // O caminho de uma imagem não se marca no meio do texto — vive dentro do
+  // `src` — por isso o servidor manda o mapa de quem está onde e aqui casa-se
+  // cada <img> com a sua coluna. Ver LiveEdit::images.
+  (function () {
+    var fonte = document.getElementById('live-images');
+    if (!fonte || !section) { return; }
+
+    var mapa;
+    try { mapa = JSON.parse(fonte.textContent || '{}'); } catch (e) { return; }
+
+    /* O caminho como o servidor o guardou: sem domínio e sem a cauda do
+       cache-buster, que o asset() acrescenta e a coluna não tem. */
+    function caminho(src) {
+      if (!src) { return ''; }
+      var sem = src.replace(/^https?:\/\/[^/]+/, '');
+      return sem.split('?')[0];
+    }
+
+    var porCaminho = {};
+    Object.keys(mapa).forEach(function (endereco) {
+      var c = caminho(mapa[endereco]);
+      if (c !== '') { porCaminho[c] = endereco; }
+    });
+
+    var escolher = document.createElement('input');
+    escolher.type = 'file';
+    escolher.accept = 'image/*';
+    escolher.hidden = true;
+    document.body.appendChild(escolher);
+
+    var aMexer = null;
+
+    function trocar(endereco, url) {
+      /* Todas as que mostram a mesma coluna, e não só aquela em que se
+         carregou: um bloco que repete a fotografia em dois sítios mostra duas,
+         e deixar uma antiga ao lado da nova é mostrar ao editor uma página que
+         já não existe. */
+      Array.prototype.forEach.call(document.querySelectorAll('[data-live-photo]'), function (img) {
+        if (img.getAttribute('data-live-photo') === endereco) {
+          img.src = url;
+          img.removeAttribute('srcset');
+        }
+      });
+    }
+
+    escolher.addEventListener('change', function () {
+      var ficheiro = escolher.files && escolher.files[0];
+      var endereco = aMexer;
+      escolher.value = '';
+      aMexer = null;
+      if (!ficheiro || !endereco) { return; }
+
+      var corpo = new FormData();
+      corpo.append('field', endereco);
+      corpo.append('photo', ficheiro);
+
+      tell('saving');
+
+      fetch('/admin/sections/' + section + '/photo', {
+        method: 'POST',
+        headers: { 'X-CSRF-Token': token, 'Accept': 'application/json' },
+        body: corpo,
+        credentials: 'same-origin'
+      })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+        .then(function (res) {
+          if (!res.ok) { throw new Error((res.body && res.body.error) || 'Não foi possível trocar a fotografia.'); }
+          trocar(endereco, res.body.url || res.body.path);
+          tell('saved');
+        })
+        .catch(function (erro) { tell('error', erro.message); });
+    });
+
+    Array.prototype.forEach.call(document.images, function (img) {
+      var endereco = porCaminho[caminho(img.getAttribute('src') || '')];
+      if (!endereco) { return; }
+
+      img.setAttribute('data-live-photo', endereco);
+      img.title = 'Carregue para trocar a fotografia';
+
+      img.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        aMexer = endereco;
+        escolher.click();
+      });
+    });
+  })();
+
   tell('ready', fields.length);
 })();
