@@ -5988,3 +5988,10 @@ body.entrada > main { width: 100%; }
   .conta__terço { grid-column: span 2; }
   .conta__tudo  { grid-column: 1 / -1; }
 }
+
+/* Em que pé está a encomenda, no agradecimento e no link de acompanhamento.
+   O estado a cheio e o que ele quer dizer a seguir, na mesma linha: quem volta
+   cá semanas depois quer a resposta antes da explicação. */
+.feito__estado { margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.feito__estado strong { font-weight: 600; }
+.feito__estado span { opacity: .78; }

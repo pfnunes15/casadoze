@@ -19,6 +19,8 @@
  * @var array $order
  * @var array $items
  * @var bool  $webhookMissing
+ * @var array|null $state    em que pé está: key, label, said
+ * @var bool|null $tracking  chegou aqui pelo link de acompanhamento
  */
 
 use Admedia\Shop\Shop;
@@ -96,6 +98,20 @@ $morada = array_values(array_filter([
         <?= e(__($porMão ? 'loja.transfer.lead' : 'shop.thanks.pending')) ?>
       <?php endif; ?>
     </p>
+
+    <?php /* Em que pé está, numa linha que se lê de longe. As frases acima
+             dizem o que vai acontecer a seguir; isto diz onde a encomenda está
+             agora, que é a pergunta de quem volta cá pelo link do e-mail. */ ?>
+    <?php if (!empty($state)): ?>
+      <p class="feito__estado feito__estado--<?= e($state['key']) ?>">
+        <strong><?= e($state['label']) ?></strong>
+        <span><?= e($state['said']) ?></span>
+      </p>
+    <?php endif; ?>
+
+    <?php if (empty($tracking) && trim((string)($order['track_token'] ?? '')) !== ''): ?>
+      <p class="feito__dito"><?= e(__('shop.track.keep')) ?></p>
+    <?php endif; ?>
 
     <?php if (!$pago && $porMão): ?>
       <?php /* As instruções da transferência. É isto que a pessoa veio ver, e

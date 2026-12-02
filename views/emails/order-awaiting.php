@@ -66,6 +66,18 @@ $link = trim((string)($order['pay_link'] ?? ''));
   </p>
 <?php endif; ?>
 
+<?php /* O endereço por onde se acompanha. Numa loja onde se compra sem
+         conta, este link é a única maneira de voltar a ver a encomenda — ver
+         Order::findByToken. O token vai no endereço: a referência é
+         sequencial e abriria a encomenda do vizinho. */ ?>
+<?php $acompanhar = trim((string)($order['track_token'] ?? '')); ?>
+<?php if ($acompanhar !== ''): ?>
+  <p style="margin:0 0 22px;">
+    <a href="<?= e(url(\Admedia\Shop\Shop::to('track', ['token' => $acompanhar]))) ?>"
+       style="color:inherit;"><?= e($t('shop.track.follow')) ?></a>
+  </p>
+<?php endif; ?>
+
 <table cellpadding="0" cellspacing="0"
        style="font-size:15px;line-height:1.55;margin-bottom:22px;
               border:1px solid #e0d9cc;border-radius:4px;padding:4px 16px;">
