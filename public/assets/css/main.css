@@ -2084,78 +2084,101 @@ a.vídeo__moldura { border-style: solid; }
 /* Num ecrã largo a coluna dos botões passa a estar por cima desta, encostada
    à goteira — ver a media query lá em baixo. Daí o limite não ser maior: com
    os cantos abertos, o canto esquerdo da imagem já traz lume, e um botão por
-   cima de lume lê-se mal. */
+   cima de lume lê-se mal.
+
+   A forma é um bojo e não um rectângulo nem um círculo. Antes era uma máscara
+   radial, e uma máscara radial num quadrado tem de escolher: ou chega a zero
+   no meio da aresta — e perde os quatro cantos do quadro —, ou chega ao canto
+   e então a aresta acaba a dois terços de opaca, com um corte recto à vista.
+   Era isso que se via. O `border-radius` resolve as duas: recorta a forma toda
+   e nenhum lado tem de desaparecer para o outro aparecer.
+
+   Os oito raios são desiguais de propósito. Iguais dão uma pastilha; desiguais
+   dão uma coisa orgânica, que é o que uma casa destas quer na porta. E andam:
+   ver `abertura-bojo`. */
 .abertura__retrato {
   position: relative;
   width: min(88vh, 100%, 960px);
   aspect-ratio: 1 / 1;
   flex: none;
-  will-change: transform;
+  overflow: hidden;
+  border-radius: 46% 54% 52% 48% / 50% 44% 56% 50%;
+  animation: abertura-bojo 31s ease-in-out infinite alternate;
+  will-change: transform, border-radius;
 }
-.abertura__foto {
-  /* O retrato esbatido nas bordas, para não ter um limite recto a cortar o
-     fundo. A máscara é radial e não um gradiente por cima: por cima, qualquer
-     coisa que passasse por trás do retrato aparecia através dela.
+/* A forma muda de feitio devagar, como uma gota. Trinta e um segundos, que não
+   são múltiplo dos 26 da respiração nem dos 17 do lume: as três camadas levam
+   minutos a repetir o mesmo fotograma. */
+@keyframes abertura-bojo {
+  0%   { border-radius: 46% 54% 52% 48% / 50% 44% 56% 50%; }
+  50%  { border-radius: 54% 46% 44% 56% / 44% 54% 46% 56%; }
+  100% { border-radius: 50% 50% 56% 44% / 54% 48% 52% 46%; }
+}
 
-     O `background-image` vem do bloco, escrito no atributo `style`. */
+.abertura__foto {
+  /* O `background-image` vem do bloco, escrito no atributo `style`.
+
+     Já não traz máscara nenhuma: quem recorta é o `border-radius` do pai, com
+     o `overflow: hidden`. Uma máscara por cima do recorte era desenhar a mesma
+     borda duas vezes, e as duas nunca coincidiam.
+
+     O brilho e o contraste a par: a imagem é quase toda capa preta, e levantar
+     só o brilho acinzenta-a. O contraste devolve os pretos ao sítio. */
   position: absolute;
   inset: 0;
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
   transform-origin: 50% 35%;
-  /* A parte opaca da máscara ia só até 72% do raio, e o resto esbatia-se: num
-     quadro que já é escuro, mais de um quarto da imagem a desaparecer dava uma
-     bola preta com um brilho no meio. Até 86% mostra o que lá está e continua
-     a não ter um limite recto a cortar o fundo.
-
-     `closest-corner` e não `closest-side`: com o lado, o raio do gradiente
-     acaba no meio da aresta e os quatro cantos do quadro desaparecem por
-     completo — era imagem desenhada que ninguém chegava a ver. Com o canto, o
-     raio vai até lá e os cantos esbatem-se em vez de sumirem — é imagem
-     desenhada que alguém chega a ver. A rampa começa cedo, aos 56%, para a
-     borda se derreter no fundo em vez de deixar um quadrado quase recto.
-
-     O brilho e o contraste a par: a imagem é quase toda capa preta, e levantar
-     só o brilho acinzenta-a. O contraste devolve os pretos ao sítio. */
   filter: brightness(1.26) contrast(1.06) saturate(1.06);
-  -webkit-mask-image: radial-gradient(closest-corner, #000 56%, transparent 100%);
-  mask-image: radial-gradient(closest-corner, #000 56%, transparent 100%);
   animation: abertura-respirar 26s ease-in-out infinite alternate;
 }
 /* A fotografia aproxima-se devagar e volta atrás. Vinte e seis segundos de ida
    são lentos de mais para se ver a andar e bastam para a abertura não ficar
    parada enquanto se lê.
 
-   Três passos e não dois: um vaivém entre dois pontos lê-se como um vaivém, e
-   com um ponto a meio que desvia para o outro lado o movimento não tem onde se
-   repetir à vista. */
+   Começa em `scale(1.03)` e não em 1: o bojo recorta os cantos, e com a
+   imagem à escala exacta do quadrado ficava uma réstia de fundo a aparecer por
+   fora dela quando a forma se mexe. */
 @keyframes abertura-respirar {
-  0%   { transform: scale(1) translate(0, 0); }
-  50%  { transform: scale(1.06) translate(-1.2%, .5%); }
-  100% { transform: scale(1.01) translate(.8%, -.4%); }
+  0%   { transform: scale(1.03) translate(0, 0); }
+  50%  { transform: scale(1.09) translate(-1.2%, .5%); }
+  100% { transform: scale(1.04) translate(.8%, -.4%); }
 }
 
 /* Uma luz morna a atravessar o quadro, como o lume do lado esquerdo a bater
    nas capas. É um gradiente em soft-light e não um segundo ficheiro: não há
    nada para carregar e a imagem por baixo continua a ser a que lá está.
 
-   A mesma máscara redonda da fotografia, senão o clarão é um quadrado. */
-.abertura__retrato::after {
+   No `::before` e não no `::after` porque o `::after` é a borda, e a borda tem
+   de ficar por cima desta luz. */
+.abertura__retrato::before {
   content: '';
   position: absolute;
   inset: 0;
+  z-index: 1;
   pointer-events: none;
   background: radial-gradient(44% 44% at 32% 38%,
               rgba(255, 158, 70, .55), rgba(255, 92, 32, .2) 45%, transparent 72%);
   mix-blend-mode: soft-light;
-  -webkit-mask-image: radial-gradient(closest-corner, #000 66%, transparent 100%);
-  mask-image: radial-gradient(closest-corner, #000 66%, transparent 100%);
   animation: abertura-lume 17s ease-in-out infinite alternate;
 }
 @keyframes abertura-lume {
   from { transform: translate(0, 0) scale(1);     opacity: .7; }
   to   { transform: translate(8%, -5%) scale(1.2); opacity: 1; }
+}
+
+/* A borda do bojo dissolvida no fundo. É uma sombra interior da cor da página
+   e não uma máscara: o recorte é do `border-radius`, e isto só lhe tira o
+   gume, para a imagem acabar na página em vez de ser colada em cima dela. */
+.abertura__retrato::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 46px 6px var(--fundo-fundo);
 }
 
 .abertura__brasas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

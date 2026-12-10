@@ -26,8 +26,12 @@ final class Imagens
      * Every width bin/variantes-de-imagem.sh has been asked for, across the
      * site. Only the ones that exist on disk for a given photograph are used,
      * so listing a width nothing was generated at costs nothing.
+     *
+     * 1600 is for the hero alone. A 960px frame on a retina screen asks for
+     * 1920 device pixels, and without this the browser was handed 1254 and
+     * stretched it itself — worse than handing it something already resampled.
      */
-    private const LARGURAS = [480, 640, 720, 960, 1254];
+    private const LARGURAS = [480, 640, 720, 960, 1254, 1600];
 
     /**
      * A `background-image` value for a photograph, as wide as the screen needs.
