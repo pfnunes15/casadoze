@@ -2081,9 +2081,13 @@ a.vídeo__moldura { border-style: solid; }
   padding: 84px var(--goteira) 72px;
   box-sizing: border-box;
 }
+/* Num ecrã largo a coluna dos botões passa a estar por cima desta, encostada
+   à goteira — ver a media query lá em baixo. Daí o limite não ser maior: com
+   os cantos abertos, o canto esquerdo da imagem já traz lume, e um botão por
+   cima de lume lê-se mal. */
 .abertura__retrato {
   position: relative;
-  width: min(84vh, 100%, 880px);
+  width: min(88vh, 100%, 960px);
   aspect-ratio: 1 / 1;
   flex: none;
   will-change: transform;
@@ -2105,11 +2109,18 @@ a.vídeo__moldura { border-style: solid; }
      bola preta com um brilho no meio. Até 86% mostra o que lá está e continua
      a não ter um limite recto a cortar o fundo.
 
+     `closest-corner` e não `closest-side`: com o lado, o raio do gradiente
+     acaba no meio da aresta e os quatro cantos do quadro desaparecem por
+     completo — era imagem desenhada que ninguém chegava a ver. Com o canto, o
+     raio vai até lá e os cantos esbatem-se em vez de sumirem — é imagem
+     desenhada que alguém chega a ver. A rampa começa cedo, aos 56%, para a
+     borda se derreter no fundo em vez de deixar um quadrado quase recto.
+
      O brilho e o contraste a par: a imagem é quase toda capa preta, e levantar
      só o brilho acinzenta-a. O contraste devolve os pretos ao sítio. */
   filter: brightness(1.26) contrast(1.06) saturate(1.06);
-  -webkit-mask-image: radial-gradient(closest-side, #000 94%, transparent 100%);
-  mask-image: radial-gradient(closest-side, #000 94%, transparent 100%);
+  -webkit-mask-image: radial-gradient(closest-corner, #000 56%, transparent 100%);
+  mask-image: radial-gradient(closest-corner, #000 56%, transparent 100%);
   animation: abertura-respirar 26s ease-in-out infinite alternate;
 }
 /* A fotografia aproxima-se devagar e volta atrás. Vinte e seis segundos de ida
@@ -2120,9 +2131,9 @@ a.vídeo__moldura { border-style: solid; }
    com um ponto a meio que desvia para o outro lado o movimento não tem onde se
    repetir à vista. */
 @keyframes abertura-respirar {
-  0%   { transform: scale(1.02) translate(0, 0); }
-  50%  { transform: scale(1.09) translate(-1.4%, .6%); }
-  100% { transform: scale(1.03) translate(1%, -.5%); }
+  0%   { transform: scale(1) translate(0, 0); }
+  50%  { transform: scale(1.06) translate(-1.2%, .5%); }
+  100% { transform: scale(1.01) translate(.8%, -.4%); }
 }
 
 /* Uma luz morna a atravessar o quadro, como o lume do lado esquerdo a bater
@@ -2138,8 +2149,8 @@ a.vídeo__moldura { border-style: solid; }
   background: radial-gradient(44% 44% at 32% 38%,
               rgba(255, 158, 70, .55), rgba(255, 92, 32, .2) 45%, transparent 72%);
   mix-blend-mode: soft-light;
-  -webkit-mask-image: radial-gradient(closest-side, #000 86%, transparent 100%);
-  mask-image: radial-gradient(closest-side, #000 86%, transparent 100%);
+  -webkit-mask-image: radial-gradient(closest-corner, #000 66%, transparent 100%);
+  mask-image: radial-gradient(closest-corner, #000 66%, transparent 100%);
   animation: abertura-lume 17s ease-in-out infinite alternate;
 }
 @keyframes abertura-lume {
