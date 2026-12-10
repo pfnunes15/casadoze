@@ -72,8 +72,6 @@ $produtos = array_slice($produtos, 0, $quantos);
 /* As categorias de cada produto, para os filtros saberem o que esconder. Uma
    pergunta por produto — oito para oito cartões —, e fica em memória: a fila dos
    filtros precisa da mesma resposta logo a seguir. */
-$categorias = Category::tree(true);
-
 $deCada = [];
 $caraterísticas = [];
 foreach ($produtos as $produto) {
@@ -88,6 +86,23 @@ foreach ($produtos as $produto) {
     foreach (Attribute::forProduct($id) as $c) {
         $caraterísticas[$id][mb_strtolower((string)$c['name'])] = (string)$c['value'];
     }
+}
+
+/* A fila de filtros sai das categorias que os cartões desenhados têm, e não
+   do catálogo inteiro. Os filtros escondem cartões — não vão buscar outros ao
+   servidor —, por isso uma pastilha de uma categoria que não está entre os
+   oito esconde tudo e deixa a montra vazia, que é exactamente o que fazia com
+   «Sprays Místicos» no dia em que os banhos encheram os oito lugares.
+
+   Com menos de duas, não há fila: escolher entre uma categoria e a mesma
+   categoria não é escolher. */
+$presentes  = array_unique(array_merge([], ...array_values($deCada)));
+$categorias = array_values(array_filter(
+    Category::tree(true),
+    static fn(array $c): bool => in_array((string)$c['slug'], $presentes, true)
+));
+if (count($categorias) < 2) {
+    $categorias = [];
 }
 
 $botãoTexto = trim((string)($section['cta_label'] ?? ''));
