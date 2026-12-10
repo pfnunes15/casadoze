@@ -281,6 +281,15 @@ $temVariantes = $variants !== [];
           <?php endforeach; ?>
         </div>
       <?php endif; ?>
+
+      <?php /* A nota legal da loja, no fim da ficha e em letra pequena. Está
+               nas definições e não dentro da descrição de cada peça: é a mesma
+               frase para todas, e escrita dez vezes à mão só se corrige nove
+               quando mudar. */ ?>
+      <?php $avisoLegal = trim((string)setting('shop.aviso_produto', '')); ?>
+      <?php if ($avisoLegal !== ''): ?>
+        <p class="peça__aviso"><?= nl2br(e($avisoLegal)) ?></p>
+      <?php endif; ?>
     </div>
   </div>
 

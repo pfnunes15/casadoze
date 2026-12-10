@@ -3149,6 +3149,54 @@ a.vídeo__moldura { border-style: solid; }
 .peça__prosa p { margin: 0 0 14px; }
 .peça__prosa > :last-child { margin-bottom: 0; }
 
+/* Os sprays trouxeram prosa com estrutura — parágrafos, a lista das intenções
+   e a frase de poder — e até aqui a ficha só sabia desenhar parágrafos. Os
+   22px de cima são para o texto de abertura: a lista inteira a esse tamanho
+   era meio ecrã de letra grande. */
+.peça__prosa h3 {
+  margin: 30px 0 12px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--ouro-claro);
+}
+.peça__prosa ul { margin: 0 0 14px; padding: 0; list-style: none; font-size: 17px; line-height: 1.5; }
+.peça__prosa li { position: relative; padding-left: 20px; margin-bottom: 7px; }
+.peça__prosa li::before {
+  content: '\25C6';
+  position: absolute;
+  left: 0;
+  top: .15em;
+  font-size: 9px;
+  color: var(--ouro);
+}
+.peça__prosa blockquote {
+  margin: 26px 0 0;
+  padding: 2px 0 2px 20px;
+  border-left: 1px solid rgba(217, 179, 108, .45);
+  /* No tipo do corpo e em itálico, não no do título: a frase de poder tem duas
+     linhas, e o tipo do título é de versaletes — uma frase inteira em
+     versaletes lê-se letra a letra. */
+  font-size: 19px;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--letra-forte);
+}
+.peça__prosa blockquote p { margin: 0; }
+
+/* A nota legal, no fim de tudo e com o peso que lhe compete: está lá para
+   quem a for procurar, e não a disputar a atenção com o botão de comprar. */
+.peça__aviso {
+  margin: 28px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--traco);
+  font-size: 13px;
+  line-height: 1.65;
+  color: #938a7c;
+}
+
 /* O quadro das duas células. O fundo do contentor é o fio de um pixel entre
    elas; cada célula tapa-o com o fundo da página. */
 .peça__quadro {

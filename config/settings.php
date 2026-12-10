@@ -350,6 +350,19 @@ return [
                 'help'  => 'Uma linha curta, em maiúsculas na barra dourada da loja. Para o que '
                          . 'muda com a época. Deixe vazio para não a mostrar.',
             ],
+            /* O rodapé de cada ficha de produto. A Casa vende artigos de uso
+               ritual, e a lei de defesa do consumidor não gosta de promessas
+               de resultado — a frase que enquadra isso escreve-se uma vez e
+               aparece em todas as peças, em vez de ir copiada à mão para
+               dentro de cada descrição e depois só meia dúzia delas ser
+               corrigida quando a frase mudar. */
+            'shop.aviso_produto' => [
+                'type'  => 'textarea',
+                'label' => 'Nota legal no fim de cada ficha',
+                'help'  => 'Em letra pequena por baixo de cada produto. Para dizer que os '
+                         . 'artigos são de uso ritual e que as propriedades descritas são as '
+                         . 'da tradição. Deixe vazio para não a mostrar.',
+            ],
             'shop.email' => [
                 'type'   => 'text',
                 'global' => true,
