@@ -30,6 +30,12 @@ for t in cwebp avifenc sips; do
 done
 
 DESTINO="public/assets/img"
+
+# A qualidade por omissão serve a uma fotografia num cartão. A abertura é a
+# coisa maior da página e a que se olha primeiro, e aí vale a pena gastar uns
+# quilobytes: QUALIDADE_WEBP=90 QUALIDADE_AVIF=72 bin/variantes-de-imagem.sh ...
+Q_WEBP="${QUALIDADE_WEBP:-82}"
+Q_AVIF="${QUALIDADE_AVIF:-60}"
 mkdir -p "$DESTINO"
 
 ORIGINAL_W=$(sips -g pixelWidth "$ORIGEM" | awk '/pixelWidth/{print $2}')
@@ -52,8 +58,8 @@ for W in "${LARGURAS[@]}"; do
 
   # -metadata none: fora o EXIF, com as coordenadas que uma fotografia de
   # telemóvel traz lá dentro.
-  cwebp -quiet -q 82 -metadata none "$TEMP/${W}.jpg" -o "$DESTINO/${NOME}-${W}.webp"
-  avifenc -q 60 --speed 4 "$TEMP/${W}.jpg" "$DESTINO/${NOME}-${W}.avif" >/dev/null
+  cwebp -quiet -q "$Q_WEBP" -metadata none "$TEMP/${W}.jpg" -o "$DESTINO/${NOME}-${W}.webp"
+  avifenc -q "$Q_AVIF" --speed 4 "$TEMP/${W}.jpg" "$DESTINO/${NOME}-${W}.avif" >/dev/null
 
   printf "  %-6s webp %-7s avif %s\n" "${W}px" \
     "$(du -h "$DESTINO/${NOME}-${W}.webp" | cut -f1)" \

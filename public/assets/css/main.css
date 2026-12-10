@@ -2100,8 +2100,16 @@ a.vídeo__moldura { border-style: solid; }
   background-size: cover;
   background-repeat: no-repeat;
   transform-origin: 50% 35%;
-  -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
-  mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+  /* A parte opaca da máscara ia só até 72% do raio, e o resto esbatia-se: num
+     quadro que já é escuro, mais de um quarto da imagem a desaparecer dava uma
+     bola preta com um brilho no meio. Até 86% mostra o que lá está e continua
+     a não ter um limite recto a cortar o fundo.
+
+     O brilho e o contraste a par: a imagem é quase toda capa preta, e levantar
+     só o brilho acinzenta-a. O contraste devolve os pretos ao sítio. */
+  filter: brightness(1.26) contrast(1.06) saturate(1.06);
+  -webkit-mask-image: radial-gradient(closest-side, #000 86%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 86%, transparent 100%);
   animation: abertura-respirar 22s ease-in-out infinite alternate;
 }
 /* A fotografia aproxima-se devagar e volta atrás. Vinte e dois segundos de ida
